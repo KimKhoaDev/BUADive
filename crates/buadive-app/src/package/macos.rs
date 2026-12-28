@@ -6,7 +6,7 @@ use std::{
     process::Command,
 };
 
-pub const ASSET: &str = "BUA-Dive-macOS-arm64.zip";
+pub const ASSET: &str = "BUA-Dive-macOS-x86_64.zip";
 const BUNDLE: &str = "BUA Dive.app";
 
 /// The running bundle, or an error for a bare `buadive` binary.

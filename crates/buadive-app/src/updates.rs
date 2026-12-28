@@ -25,13 +25,13 @@ use std::{
 };
 use tokio::io::AsyncWriteExt;
 
-const REPO: &str = "AliSharjeell/BUADive";
+const REPO: &str = "KimKhoaDev/BUADive";
 const LIMIT: u64 = 128 * 1024 * 1024;
 const SIG_LIMIT: u64 = 4096;
 #[cfg(windows)]
 const SIG_ASSET: &str = "BUA-Dive-Setup.exe.sig";
 #[cfg(target_os = "macos")]
-const SIG_ASSET: &str = "BUA-Dive-macOS-arm64.zip.sig";
+const SIG_ASSET: &str = "BUA-Dive-macOS-x86_64.zip.sig";
 
 /// Compile-time pinned Ed25519 public key (64 hex chars = 32 raw bytes) whose private key
 /// is kept strictly **off GitHub** (generated via `buadive release-keygen`).

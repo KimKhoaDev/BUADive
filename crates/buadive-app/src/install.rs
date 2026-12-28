@@ -10,10 +10,14 @@ type PinnedFile = (&'static str, &'static str, u64, &'static str);
 const SPEECH: PinnedFile = ("speech.whl", "https://files.pythonhosted.org/packages/c1/f5/ec28c26e2b922bf108620beff7526b222820f6ed9608ab3216de38f7cb8f/transcribe_cpp_native-0.6.0-py3-none-win_amd64.whl", 18283895, "962831b15077339d2b2fbf3a70d8ade163e67941577f5ffbee3797e5a7d20d4f");
 #[cfg(windows)]
 const ONNX: PinnedFile = ("runtime.whl", "https://files.pythonhosted.org/packages/a9/3e/27039badc39a1b01628b6b40b1ff1bf4a886e6dfb2f311c483606b7c86f7/onnxruntime-1.32.0-cp312-cp312-win_amd64.whl", 16698767, "efe7456952c243a05a53d5b8732953625144642c2f3989094277f6217f0c0c40");
-#[cfg(target_os = "macos")]
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 const SPEECH: PinnedFile = ("speech.whl", "https://files.pythonhosted.org/packages/83/61/045b4540cae41707f09c71b584cf2dfcca9662b874f48fe8ce8a082fba6d/transcribe_cpp_native-0.6.0-py3-none-macosx_11_0_arm64.whl", 2838179, "cd55e62b8f164acb44d2a097c1b45ae919d37d819f2b6d86150b08bef44595f8");
-#[cfg(target_os = "macos")]
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 const ONNX: PinnedFile = ("runtime.whl", "https://files.pythonhosted.org/packages/6f/a4/480cd367bc135dd9951c89d461cc6af6be9302cd2ce91e231f6cb0e7ee1b/onnxruntime-1.32.0-cp312-cp312-macosx_14_0_arm64.whl", 22519308, "d52510bbbcc880c13b826f7d75cdf33ac5cf0bb864d960000fc29ce73f0cb83e");
+#[cfg(all(target_os = "macos", target_arch = "x86_64"))]
+const SPEECH: PinnedFile = ("speech.whl", "https://files.pythonhosted.org/packages/f1/e8/33404c69d30d24dc1284877f4259b72ca0e363e69f8d13db37a965548aed/transcribe_cpp_native-0.6.0-py3-none-macosx_11_0_x86_64.whl", 1925999, "be75e6640b4cde75d05aec55c8498f64bfab6d945c45cc5fde8946afe40b9d51");
+#[cfg(all(target_os = "macos", target_arch = "x86_64"))]
+const ONNX: PinnedFile = ("runtime.whl", "https://files.pythonhosted.org/packages/91/9d/a81aafd899b900101988ead7fb14974c8a58695338ab6a0f3d6b0100f30b/onnxruntime-1.23.2-cp312-cp312-macosx_13_0_x86_64.whl", 19157705, "218295a8acae83905f6f1aed8cacb8e3eb3bd7513a13fe4ba3b2664a19fc4a6b");
 const RUNTIME: [PinnedFile; 3] = [
     SPEECH,
     ONNX,
@@ -42,8 +46,10 @@ pub fn download_mb(model: SpeechModel, runtime_ready: bool) -> u64 {
 
 #[cfg(windows)]
 const REQUIRED: [&str; 4] = [TRANSCRIBE_LIB, ONNX_LIB, "ggml.dll", "ggml-cpu-x64.dll"];
-#[cfg(target_os = "macos")]
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
 const REQUIRED: [&str; 6] = [TRANSCRIBE_LIB, ONNX_LIB, "libggml.dylib", "libggml-base.dylib", "libggml-cpu.dylib", "libggml-metal.dylib"];
+#[cfg(all(target_os = "macos", target_arch = "x86_64"))]
+const REQUIRED: [&str; 5] = [TRANSCRIBE_LIB, ONNX_LIB, "libggml.dylib", "libggml-base.dylib", "libggml-cpu.dylib"];
 
 pub fn folder() -> Result<PathBuf> {
     Ok(buadive_core::paths::local_data_root().context("Missing local application folder")?

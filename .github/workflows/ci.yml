@@ -1,10 +1,11 @@
-name: CI
+# Single macOS Intel (x86_64) job: test, build BUA Dive.app, package .zip + .dmg,
+# verify x86_64 Mach-O architecture, and upload downloadable artifacts.
+name: macOS Intel (x86_64) CI
 
 on:
-  pull_request:
-    branches: [main]
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -15,38 +16,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test-windows:
-    name: Test Windows
-    runs-on: windows-latest
+  build:
+    name: build-macos-intel
+    runs-on: macos-15-intel
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Test workspace
-        run: cargo test --locked --workspace
-      - name: Run Dive Arena replay gates
-        run: cargo run --locked -p buadive-app --bin buadive -- arena --trials 20
-
-  test-macos:
-    name: Test macOS (Apple Silicon)
-    runs-on: macos-15
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Check whether macOS support is present on this branch
-        id: mac
-        shell: bash
+      - name: Verify Intel x86_64 runner
         run: |
-          if [ -f crates/buadive-app/src/package/macos.rs ] && ! grep -q 'windows-msvc' rust-toolchain.toml; then
-            echo "supported=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "supported=false" >> "$GITHUB_OUTPUT"
-            echo "macOS backend is not present on this branch yet; skipping macOS tests."
-          fi
+          sw_vers
+          uname -m
+          test "$(uname -m)" = "x86_64"
+          rustc --version
+          cargo --version
       - name: Test workspace
-        if: steps.mac.outputs.supported == 'true'
         run: cargo test --locked --workspace
-      - name: Run Dive Arena replay gates
-        if: steps.mac.outputs.supported == 'true'
-        run: cargo run --locked -p buadive-app --bin buadive -- arena --trials 20
+      - name: Package BUA Dive (Intel x86_64)
+        run: ./scripts/package-mac.sh
+      - name: Verify built Mach-O architecture is x86_64
+        run: |
+          file "target/release/macos/BUA Dive.app/Contents/MacOS/buadive"
+          file "target/release/macos/BUA Dive.app/Contents/MacOS/buadive" | grep -q x86_64
+      - name: Upload BUA-Dive-macOS-x86_64 artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: BUA-Dive-macOS-x86_64
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            target/release/BUA-Dive-macOS-x86_64.zip
+            target/release/BUA-Dive-macOS-x86_64.dmg

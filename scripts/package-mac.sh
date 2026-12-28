@@ -4,7 +4,7 @@
 # `notarytool store-credentials` profile. Without them the app is signed for this Mac only.
 set -eu
 cd "$(dirname "$0")/.."
-[ "$(uname -m)" = arm64 ] || { echo "Build on an Apple Silicon Mac" >&2; exit 1; }
+[ "$(uname -m)" = x86_64 ] || { echo "Build on an Intel (x86_64) Mac" >&2; exit 1; }
 
 cargo build --locked --release -p buadive-app --bin buadive
 release="${CARGO_TARGET_DIR:-target}/release"
@@ -33,8 +33,8 @@ else
 fi
 codesign --verify --strict "$app"
 
-zip="$release/BUA-Dive-macOS-arm64.zip"
-dmg="$release/BUA-Dive-macOS-arm64.dmg"
+zip="$release/BUA-Dive-macOS-x86_64.zip"
+dmg="$release/BUA-Dive-macOS-x86_64.dmg"
 rm -f "$zip" "$dmg"
 if [ -n "${NOTARY_PROFILE:-}" ]; then
     ditto -c -k --keepParent "$app" "$stage/notarize.zip"
