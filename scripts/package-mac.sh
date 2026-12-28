@@ -1,14 +1,17 @@
 #!/bin/sh
-# Build BUA Dive.app, the zip used by the updater and a disk image.
+# Build BUA Dive.app (Intel x86_64), the zip used by the updater and a disk image.
+# Works natively on an Intel Mac or cross-compiled from Apple Silicon via
+# TARGET=x86_64-apple-darwin (the default).
 # SIGN_IDENTITY="Developer ID Application: …" signs for distribution. NOTARY_PROFILE names a
 # `notarytool store-credentials` profile. Without them the app is signed for this Mac only.
 set -eu
 cd "$(dirname "$0")/.."
-[ "$(uname -m)" = x86_64 ] || { echo "Build on an Intel (x86_64) Mac" >&2; exit 1; }
 
-cargo build --locked --release -p buadive-app --bin buadive
-release="${CARGO_TARGET_DIR:-target}/release"
-version=$("$release/buadive" --version | cut -d' ' -f2)
+TARGET="${TARGET:-x86_64-apple-darwin}"
+cargo build --locked --release --target "$TARGET" -p buadive-app --bin buadive
+release="${CARGO_TARGET_DIR:-target}/$TARGET/release"
+# Version comes from Cargo.toml so cross-compiling never needs to execute the x86_64 binary.
+version="$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -1)"
 stage="$release/macos"
 app="$stage/BUA Dive.app"
 rm -rf "$stage"

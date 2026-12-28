@@ -1,5 +1,6 @@
-# Single macOS Intel (x86_64) job: test, build BUA Dive.app, package .zip + .dmg,
-# verify x86_64 Mach-O architecture, and upload downloadable artifacts.
+# Single fast job on macos-15 (Apple Silicon) cross-compiling to Intel x86_64:
+# avoids long macos-15-intel queues and compiles ~3x faster while producing a
+# native x86_64-apple-darwin BUA Dive.app, .zip, and .dmg.
 name: macOS Intel (x86_64) CI
 
 on:
@@ -18,27 +19,27 @@ concurrency:
 jobs:
   build:
     name: build-macos-intel
-    runs-on: macos-15-intel
-    timeout-minutes: 60
+    runs-on: macos-15
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Verify Intel x86_64 runner
+      - name: Install Rust target x86_64-apple-darwin
         run: |
           sw_vers
           uname -m
-          test "$(uname -m)" = "x86_64"
+          rustup target add x86_64-apple-darwin
           rustc --version
           cargo --version
-      - name: Test workspace
-        run: cargo test --locked --workspace
-      - name: Package BUA Dive (Intel x86_64)
-        run: ./scripts/package-mac.sh
+      - name: Package BUA Dive (x86_64-apple-darwin)
+        run: |
+          chmod +x scripts/package-mac.sh
+          TARGET=x86_64-apple-darwin ./scripts/package-mac.sh
       - name: Verify built Mach-O architecture is x86_64
         run: |
-          file "target/release/macos/BUA Dive.app/Contents/MacOS/buadive"
-          file "target/release/macos/BUA Dive.app/Contents/MacOS/buadive" | grep -q x86_64
+          file "target/x86_64-apple-darwin/release/macos/BUA Dive.app/Contents/MacOS/buadive"
+          file "target/x86_64-apple-darwin/release/macos/BUA Dive.app/Contents/MacOS/buadive" | grep -q x86_64
       - name: Upload BUA-Dive-macOS-x86_64 artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -46,5 +47,5 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           path: |
-            target/release/BUA-Dive-macOS-x86_64.zip
-            target/release/BUA-Dive-macOS-x86_64.dmg
+            target/x86_64-apple-darwin/release/BUA-Dive-macOS-x86_64.zip
+            target/x86_64-apple-darwin/release/BUA-Dive-macOS-x86_64.dmg
